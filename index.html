@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>body{margin:0;min-height:100vh}[hidden]{display:none!important}img{max-width:100%}</style>
-<title>Fill the Food Plate</title>
+<title>Healthy Futures: Fill the Food Plate</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap">
 <style>
 /* Layout: food tray (search + picture cards) left, plate and group boxes right. Single bright theme by choice. */
@@ -20,11 +20,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:4px solid #ff7a00;outline-offset:2px}
 #reset,#again{background:var(--sun)}
 #timer{font-variant-numeric:tabular-nums;min-width:100px;text-align:center}
-#result{width:min(420px,calc(100% - 32px));border:6px solid var(--sun);border-radius:26px;padding:20px;text-align:center;color:var(--ink);background:#fff}
-#result::backdrop{background:#23204aaa}
-#result h2{font-size:28px}
-#result p{margin:8px 0}
+.pop{width:min(420px,calc(100% - 32px));border:6px solid var(--sun);border-radius:26px;padding:20px;text-align:center;color:var(--ink);background:#fff}
+.pop::backdrop{background:#23204aaa}
+.pop h2{font-size:28px}
+.pop p{margin:8px 0}
 .party{font-size:40px}
+.strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1500px;margin:0 auto 8px}
+.strip #msg{flex:1 1 260px;margin:0}
+.strip .pill{font-variant-numeric:tabular-nums}
+#compBtn[aria-pressed=true]{background:var(--ink);color:#fff}
+#go{background:var(--sun)}
+#player{width:100%;font:inherit;font-size:18px;padding:8px 14px;border:3px solid var(--dairy);border-radius:99px;margin-top:4px;color:var(--ink);background:#fff}
+#rules{text-align:left;padding-left:20px}
+#joinError{color:var(--protein);min-height:1.2em}
+#resultScore{font:700 30px Fredoka,system-ui,sans-serif}
+.pop table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pop th,.pop td{padding:4px 6px;border-bottom:2px solid #e4e8f4;text-align:left}
+.pop tr.me{background:#fff0b8}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stats div{border-radius:16px;padding:10px;color:#fff;background:var(--veg)}
 .stats div+div{background:var(--dairy)}
@@ -96,15 +108,37 @@ main{gap:8px}
  .arrow{display:none}
 }
 @media (prefers-reduced-motion:reduce){.onplate{animation:none}}
+h1{line-height:1.05}
+.brand{display:block;font-size:.6em;color:var(--veg)}
 </style>
 </head>
 <body>
 <header>
- <h1>🍽️ Fill the Food Plate</h1>
- <div class="score"><div class="modes" role="group" aria-label="Choose a mode"><button data-mode="easy">Easy · 10 per group</button><button data-mode="hard">Hard · 30 per group</button></div><span class="pill" id="timer" role="timer" aria-label="Time taken">⏱️ 0:00</span><span class="pill" id="placed"></span><span class="pill" id="tries"></span><button class="pill" id="reset">Start again</button></div>
+ <h1><span class="brand">Healthy Futures:</span> 🍽️ Fill the Food Plate</h1>
+ <div class="score"><div class="modes" role="group" aria-label="Choose a mode"><button data-mode="easy">Easy · 10 per group</button><button data-mode="hard">Hard · 20 per group</button></div><span class="pill" id="timer" role="timer" aria-label="Time taken">⏱️ 0:00</span><span class="pill" id="placed"></span><span class="pill" id="tries"></span><button class="pill" id="reset">Start again</button></div>
 </header>
-<div id="msg" role="status" aria-live="polite"></div>
-<dialog id="result" aria-labelledby="resultTitle">
+<div class="strip">
+ <div id="msg" role="status" aria-live="polite"></div>
+ <span class="pill" id="score" hidden></span><span class="pill" id="bonus" hidden></span>
+ <button class="pill" id="compBtn" aria-pressed="false">🏆 Competitive: off</button>
+ <button class="pill" id="boardBtn">📊 Leaderboard</button>
+</div>
+<dialog class="pop" id="join" aria-labelledby="joinTitle">
+ <h2 id="joinTitle"></h2>
+ <ul id="rules"></ul>
+ <label for="player">Your nickname (not your full name)</label>
+ <input id="player" maxlength="12" autocomplete="off">
+ <p id="joinError" role="alert"></p>
+ <div class="actions"><button class="pill" id="go">Go!</button><button class="pill" id="cancelJoin">Cancel</button></div>
+</dialog>
+<dialog class="pop" id="board" aria-labelledby="boardTitle">
+ <h2 id="boardTitle">📊 Leaderboard</h2>
+ <p>Saved on this device only</p>
+ <h3>Easy</h3><div id="boardEasy"></div>
+ <h3>Hard</h3><div id="boardHard"></div>
+ <div class="actions"><button class="pill" id="boardClose">Close</button><button class="pill" id="boardClear">Clear scores</button></div>
+</dialog>
+<dialog class="pop" id="result" aria-labelledby="resultTitle">
  <div class="party" aria-hidden="true">🎉🏆🎉</div>
  <h2 id="resultTitle">You sorted every food!</h2>
  <p id="resultMode"></p>
@@ -113,6 +147,11 @@ main{gap:8px}
   <div><strong id="resultTime"></strong><span>Time taken</span></div>
  </div>
  <p id="resultTries"></p>
+ <div id="compResult" hidden>
+  <p id="resultScore"></p>
+  <p id="resultSum"></p>
+  <div id="resultBoard"></div>
+ </div>
  <div class="actions"><button class="pill" id="again">Play again</button><button class="pill" id="close">See my plate</button></div>
 </dialog>
 <main>
@@ -237,7 +276,7 @@ Object.assign(ART,{
 const LISTS={
  veg:[["Carrot","🥕"],["Broccoli","🥦"],["Corn","🌽"],["Potato","🥔"],["Lettuce","🥬"],["Cucumber","🥒"],["Tomato","🍅"],["Sweet potato","🍠"],["Onion","🧅"],["Eggplant","🍆"],["Pumpkin",ART.pumpkin],["Capsicum",ART.capsicum],["Peas",ART.peas],["Mushroom",ART.mushroom],["Cauliflower",ART.cauliflower],["Zucchini",ART.zucchini],["Celery",ART.celery],["Cabbage",ART.cabbage],["Green beans",ART.greenbeans],["Spinach",ART.spinach],
   ["Beetroot",ART.beetroot],["Radish",ART.radish],["Asparagus",ART.asparagus],["Brussels sprouts",ART.sprouts],["Leek",ART.leek],["Spring onion",ART.springonion],["Bok choy",ART.bokchoy],["Garlic","🧄"],["Kale",ART.kale],["Parsnip",ART.parsnip]],
- fruit:[["Apple","🍎"],["Banana","🍌"],["Strawberry","🍓"],["Orange","🍊"],["Grapes","🍇"],["Watermelon","🍉"],["Pear","🍐"],["Pineapple","🍍"],["Mango","🥭"],["Peach","🍑"],["Cherries","🍒"],["Kiwi fruit","🥝"],["Lemon","🍋"],["Green apple","🍏"],["Mandarin",ART.mandarin],["Rockmelon",ART.rockmelon],["Blueberries",ART.blueberries],["Raspberries",ART.raspberries],["Plum",ART.plum],["Apricot",ART.apricot],
+ fruit:[["Apple","🍎"],["Banana","🍌"],["Strawberry","🍓"],["Orange","🍊"],["Grapes","🍇"],["Watermelon","🍉"],["Pear","🍐"],["Pineapple","🍍"],["Mango","🥭"],["Peach","🍑"],["Cherries","🍒"],["Kiwifruit","🥝"],["Lemon","🍋"],["Green apple","🍏"],["Mandarin",ART.mandarin],["Rockmelon",ART.rockmelon],["Blueberries",ART.blueberries],["Raspberries",ART.raspberries],["Plum",ART.plum],["Apricot",ART.apricot],
   ["Lime",ART.lemonlime],["Nectarine",ART.nectarine],["Grapefruit",ART.grapefruit],["Papaya",ART.papaya],["Fig",ART.fig],["Passionfruit",ART.passionfruit],["Pomegranate",ART.pomegranate],["Dragon fruit",ART.dragonfruit],["Honeydew melon","🍈"],["Blackberries",ART.blackberries]],
  grain:[["Bread","🍞"],["Rice","🍚"],["Pasta","🍝"],["Porridge","🥣"],["Bagel","🥯"],["French stick","🥖"],["Noodles","🍜"],["Wholemeal wrap",ART.wrap],["Breakfast cereal",ART.cereal],["Wholegrain crackers",ART.crackers],["Bread roll",ART.roll],["Wholemeal bread",ART.wholemeal],["Brown rice",ART.brownrice],["English muffin",ART.muffin],["Pita bread",ART.pita],["Muesli",ART.muesli],["Wheat biscuits",ART.wheatbix],["Rice cakes",ART.ricecakes],["Spiral pasta",ART.spirals],["Rye bread",ART.rye],
   ["Quinoa",ART.quinoa],["Couscous",ART.couscous],["Barley",ART.barley],["Polenta",ART.polenta],["Buckwheat",ART.buckwheat],["Rice noodles",ART.ricenoodles],["Millet",ART.millet],["Roti",ART.roti],["Crumpet",ART.crumpet],["Semolina",ART.semolina]],
@@ -251,19 +290,19 @@ const LISTS={
 const F=Object.entries(LISTS).flatMap(([k,list])=>list.map(([name,pic,...also])=>({name,pic,ok:[k,...also]}))).map((f,id)=>({...f,id}));
 
 // foods from each group in a round
-// the 10 common foods per group used in easy mode; hard mode uses all 30
+// 10 common foods per group for easy mode; hard mode uses the other 20, which are trickier
 const EASY=new Set([
- "Carrot","Broccoli","Corn","Potato","Lettuce","Cucumber","Tomato","Pumpkin","Capsicum","Peas",
+ "Carrot","Broccoli","Corn","Potato","Lettuce","Cucumber","Onion","Pumpkin","Capsicum","Peas",
  "Apple","Banana","Strawberry","Orange","Grapes","Watermelon","Pear","Pineapple","Mango","Mandarin",
  "Bread","Rice","Pasta","Porridge","Noodles","Breakfast cereal","Bread roll","Wholemeal wrap","Wholegrain crackers","Wheat biscuits",
  "Chicken","Egg","Fish","Lean beef","Lean mince","Lamb chop","Tinned tuna","Prawns","Peanuts","Tofu",
  "Full cream milk","Reduced-fat milk","Skim milk","Soy milk (with calcium)","Tasty cheese","Cheese slices","Cheese stick","Cottage cheese","Yoghurt","Greek yoghurt",
  "Lollies","Chocolate","Cake","Donut","Hot chips","Potato chips","Soft drink","Biscuit","Ice cream","Meat pie"
 ]);
-const MODES={easy:{label:"Easy",per:10},hard:{label:"Hard",per:30}};
+const MODES={easy:{label:"Easy",per:10},hard:{label:"Hard",per:20}};
 let mode="easy";
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const pickRound=()=>shuffle(F.filter(f=>mode==="hard"||EASY.has(f.name)));
+const pickRound=()=>shuffle(F.filter(f=>EASY.has(f.name)===(mode==="easy")));
 const $=s=>document.querySelector(s), tray=$("#tray"), plate=$("#plate"), search=$("#search");
 let order,done,tries,selected=null,slots={},size={},drag=null,justDragged=false;
 
@@ -307,15 +346,62 @@ function buildPlate(){
 // the clock starts with the first food picked up and stops when all are sorted
 let startedAt=null,ticker=null;
 const clock=ms=>{const t=Math.floor(ms/1000);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
-const showTime=()=>$("#timer").textContent=`⏱️ ${clock(startedAt===null?0:Date.now()-startedAt)}`;
+const showTime=()=>{$("#timer").textContent=`⏱️ ${clock(startedAt===null?0:Date.now()-startedAt)}`;if(startedAt!==null)showScore()};
 function startClock(){if(startedAt===null){startedAt=Date.now();ticker=setInterval(showTime,250)}}
 function resetClock(){clearInterval(ticker);startedAt=null;showTime()}
+// competitive mode: points, deductions, time bonuses and a leaderboard on this device
+const RIGHT=10,WRONG=5;
+const TIERS={easy:[[180,300],[300,200],[480,100]],hard:[[480,600],[720,400],[1080,200]]}; // [seconds, bonus]
+let comp=false,player="",boards={easy:[],hard:[]};
+try{const saved=JSON.parse(localStorage.getItem("foodPlateBoard"));if(saved?.easy&&saved?.hard)boards=saved}catch{}
+const saveBoards=()=>{try{localStorage.setItem("foodPlateBoard",JSON.stringify(boards))}catch{}};
+const points=()=>Math.max(0,Object.keys(done).length*RIGHT-tries*WRONG);
+const tierAt=ms=>TIERS[mode].find(([sec])=>ms<sec*1000);
+function showScore(){
+ $("#score").hidden=$("#bonus").hidden=!comp;
+ if(!comp)return;
+ $("#score").textContent=`💯 ${points()} points`;
+ const ms=startedAt===null?0:Date.now()-startedAt,t=tierAt(ms);
+ $("#bonus").textContent=t?`⚡ +${t[1]} bonus: ${clock(t[0]*1000-ms+999)} left`:"No time bonus left";
+}
+const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const table=(list,me)=>list.length?`<table><tr><th>#</th><th>Name</th><th>Score</th><th>Accuracy</th><th>Time</th></tr>${list.map((e,i)=>[e,i]).filter(([e,i])=>i<10||e===me).map(([e,i])=>`<tr class="${e===me?"me":""}"><td>${i+1}</td><td>${esc(String(e.name))}</td><td>${+e.score}</td><td>${+e.acc}%</td><td>${clock(e.ms)}</td></tr>`).join("")}</table>`:"<p>No scores yet.</p>";
+function record(ms,acc){
+ const bonus=tierAt(ms)?.[1]??0,correct=order.length*RIGHT,lost=tries*WRONG,score=points()+bonus;
+ const entry={name:player||"Player",score,acc,ms};
+ const list=[...boards[mode],entry].sort((a,b)=>b.score-a.score||a.ms-b.ms);
+ boards[mode]=list.slice(0,50);saveBoards();
+ const rank=list.indexOf(entry)+1;
+ $("#resultScore").textContent=`${entry.name}: ${score} points`;
+ $("#resultSum").textContent=`${correct} for correct answers, minus ${lost} for wrong tries, plus ${bonus} time bonus. You are number ${rank} on the ${MODES[mode].label} leaderboard.`;
+ $("#resultBoard").innerHTML=table(list,entry);
+}
+function openJoin(){
+ $("#joinTitle").textContent=`🏆 Competitive ${MODES[mode].label}`;
+ $("#rules").innerHTML=[`+${RIGHT} points for each correct food`,`-${WRONG} points for each wrong try`,...TIERS[mode].map(([sec,b])=>`+${b} bonus if you finish in under ${sec/60} minutes`),"The timer starts when you press Go"].map(t=>`<li>${t}</li>`).join("");
+ $("#player").value="";$("#joinError").textContent="";
+ $("#join").showModal();$("#player").focus();
+}
+function go(){
+ const name=$("#player").value.trim();
+ if(!name){$("#joinError").textContent="Type a nickname to start.";return}
+ player=name;$("#join").close();startClock();showScore();
+ say(`Go, ${name}! Sort the foods as quickly and carefully as you can.`);
+}
+function leaveComp(){comp=false;start()}
+function showBoard(){
+ $("#boardEasy").innerHTML=table(boards.easy);$("#boardHard").innerHTML=table(boards.hard);
+ $("#boardClear").textContent="Clear scores";
+}
+
 function finish(){
  const ms=Date.now()-startedAt,n=order.length;
  clearInterval(ticker);showTime();
  $("#resultMode").textContent=`${MODES[mode].label} mode · ${n} foods`;
  $("#resultAcc").textContent=`${Math.floor(n/(n+tries)*100)}%`;
  $("#resultTime").textContent=clock(ms);
+ $("#compResult").hidden=!comp;
+ if(comp){record(ms,Math.floor(n/(n+tries)*100));showScore()}
  $("#resultTries").textContent=tries?`${tries} wrong ${tries===1?"try":"tries"} along the way.`:"No wrong tries. Perfect!";
  $("#result").showModal();
 }
@@ -345,6 +431,7 @@ function render(){
  items.innerHTML=draw(false); $("#sideItems").innerHTML=draw(true);
  $("#placed").textContent=`⭐ ${Object.keys(done).length} of ${order.length} sorted`;
  $("#tries").textContent=`Oops: ${tries}`;
+ showScore();
 }
 
 function select(id){
@@ -377,6 +464,10 @@ function start(){
  tray.scrollLeft=0;
  say(`${MODES[mode].label} mode: drag each food to its group, or tap a food and then tap a group.`);
  render();
+ $("#compBtn").setAttribute("aria-pressed",comp);
+ $("#compBtn").textContent=`🏆 Competitive: ${comp?"on":"off"}`;
+ $("#join").close();
+ if(comp)openJoin();
 }
 
 const target=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-group]");
@@ -429,6 +520,17 @@ search.addEventListener("keydown",e=>{
  if(first){selected=null;select(+first.dataset.id);tray.querySelector('[aria-pressed="true"]')?.focus()}
 });
 $("#reset").addEventListener("click",start);
+$("#compBtn").addEventListener("click",()=>{comp=!comp;start()});
+$("#go").addEventListener("click",go);
+$("#player").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go()}});
+$("#cancelJoin").addEventListener("click",leaveComp);
+$("#join").addEventListener("cancel",leaveComp);
+$("#boardBtn").addEventListener("click",()=>{showBoard();$("#board").showModal()});
+$("#boardClose").addEventListener("click",()=>$("#board").close());
+$("#boardClear").addEventListener("click",e=>{
+ if(e.target.textContent==="Clear scores"){e.target.textContent="Tap again to clear";return}
+ boards={easy:[],hard:[]};saveBoards();showBoard();
+});
 $("#again").addEventListener("click",start);
 $("#close").addEventListener("click",()=>$("#result").close());
 document.querySelectorAll("[data-mode]").forEach(n=>n.addEventListener("click",()=>{
