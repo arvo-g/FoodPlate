@@ -101,7 +101,7 @@ main{gap:8px}
 <body>
 <header>
  <h1>🍽️ Fill the Food Plate</h1>
- <div class="score"><div class="modes" role="group" aria-label="Choose a mode"><button data-mode="easy">Easy · 20 per group</button><button data-mode="hard">Hard · 30 per group</button></div><span class="pill" id="timer" role="timer" aria-label="Time taken">⏱️ 0:00</span><span class="pill" id="placed"></span><span class="pill" id="tries"></span><button class="pill" id="reset">Start again</button></div>
+ <div class="score"><div class="modes" role="group" aria-label="Choose a mode"><button data-mode="easy">Easy · 10 per group</button><button data-mode="hard">Hard · 30 per group</button></div><span class="pill" id="timer" role="timer" aria-label="Time taken">⏱️ 0:00</span><span class="pill" id="placed"></span><span class="pill" id="tries"></span><button class="pill" id="reset">Start again</button></div>
 </header>
 <div id="msg" role="status" aria-live="polite"></div>
 <dialog id="result" aria-labelledby="resultTitle">
@@ -239,23 +239,31 @@ const LISTS={
   ["Beetroot",ART.beetroot],["Radish",ART.radish],["Asparagus",ART.asparagus],["Brussels sprouts",ART.sprouts],["Leek",ART.leek],["Spring onion",ART.springonion],["Bok choy",ART.bokchoy],["Garlic","🧄"],["Kale",ART.kale],["Parsnip",ART.parsnip]],
  fruit:[["Apple","🍎"],["Banana","🍌"],["Strawberry","🍓"],["Orange","🍊"],["Grapes","🍇"],["Watermelon","🍉"],["Pear","🍐"],["Pineapple","🍍"],["Mango","🥭"],["Peach","🍑"],["Cherries","🍒"],["Kiwi fruit","🥝"],["Lemon","🍋"],["Green apple","🍏"],["Mandarin",ART.mandarin],["Rockmelon",ART.rockmelon],["Blueberries",ART.blueberries],["Raspberries",ART.raspberries],["Plum",ART.plum],["Apricot",ART.apricot],
   ["Lime",ART.lemonlime],["Nectarine",ART.nectarine],["Grapefruit",ART.grapefruit],["Papaya",ART.papaya],["Fig",ART.fig],["Passionfruit",ART.passionfruit],["Pomegranate",ART.pomegranate],["Dragon fruit",ART.dragonfruit],["Honeydew melon","🍈"],["Blackberries",ART.blackberries]],
- grain:[["Bread","🍞"],["Rice","🍚"],["Pasta","🍝"],["Porridge oats","🥣"],["Bagel","🥯"],["Bread stick","🥖"],["Noodles","🍜"],["Wholemeal wrap",ART.wrap],["Breakfast cereal",ART.cereal],["Wholegrain crackers",ART.crackers],["Bread roll",ART.roll],["Wholemeal bread",ART.wholemeal],["Brown rice",ART.brownrice],["English muffin",ART.muffin],["Pita bread",ART.pita],["Muesli",ART.muesli],["Wheat biscuits",ART.wheatbix],["Rice cakes",ART.ricecakes],["Spiral pasta",ART.spirals],["Rye bread",ART.rye],
+ grain:[["Bread","🍞"],["Rice","🍚"],["Pasta","🍝"],["Porridge","🥣"],["Bagel","🥯"],["French stick","🥖"],["Noodles","🍜"],["Wholemeal wrap",ART.wrap],["Breakfast cereal",ART.cereal],["Wholegrain crackers",ART.crackers],["Bread roll",ART.roll],["Wholemeal bread",ART.wholemeal],["Brown rice",ART.brownrice],["English muffin",ART.muffin],["Pita bread",ART.pita],["Muesli",ART.muesli],["Wheat biscuits",ART.wheatbix],["Rice cakes",ART.ricecakes],["Spiral pasta",ART.spirals],["Rye bread",ART.rye],
   ["Quinoa",ART.quinoa],["Couscous",ART.couscous],["Barley",ART.barley],["Polenta",ART.polenta],["Buckwheat",ART.buckwheat],["Rice noodles",ART.ricenoodles],["Millet",ART.millet],["Roti",ART.roti],["Crumpet",ART.crumpet],["Semolina",ART.semolina]],
  protein:[["Chicken","🍗"],["Egg","🥚"],["Fish","🐟"],["Lean beef","🥩"],["Peanuts","🥜"],["Prawns","🦐"],["Tofu",ART.tofu],["Kidney beans",ART.beans,"veg"],["Chickpeas",ART.chickpeas,"veg"],["Lentils",ART.lentils,"veg"],["Crab","🦀"],["Lamb chop","🍖"],["Turkey",ART.turkey],["Tinned tuna",ART.tuna],["Salmon",ART.salmon],["Almonds",ART.almonds],["Cashews",ART.cashews],["Walnuts",ART.walnuts],["Lean mince",ART.mince],["Lean pork",ART.pork],
-  ["Kangaroo",ART.kangaroo],["Mussels",ART.mussels],["Oysters","🦪"],["Squid","🦑"],["Lobster","🦞"],["Sunflower seeds",ART.sunflower],["Pumpkin seeds",ART.pepitas],["Sesame seeds",ART.sesame],["Tempeh",ART.tempeh],["Black beans",ART.blackbeans,"veg"]],
- dairy:[["Milk","🥛"],["Cheese","🧀"],["Yoghurt",ART.yoghurt],["Soy milk (with calcium)",ART.soy],["Cottage cheese",ART.cottage],["Cheese slices",ART.slices],["Soy yoghurt (with calcium)",ART.soyyoghurt],["Skim milk",ART.skim],["Reduced-fat milk",ART.reduced],["Goat's milk",ART.goatmilk],["Mozzarella",ART.mozzarella],["Swiss cheese",ART.swiss],["Greek yoghurt",ART.greek],["Natural yoghurt",ART.natural],["Ricotta cheese",ART.ricotta],["Feta cheese",ART.feta],["Cheese stick",ART.stick],["Powdered milk",ART.powder],["Long-life milk",ART.uht],["Drinking yoghurt",ART.drinkyog],
+  ["Kangaroo",ART.kangaroo],["Mussels",ART.mussels],["Oysters","🦪"],["Squid","🦑"],["Lobster","🦞"],["Sunflower seeds",ART.sunflower],["Pepitas (pumpkin seeds)",ART.pepitas],["Sesame seeds",ART.sesame],["Tempeh",ART.tempeh],["Black beans",ART.blackbeans,"veg"]],
+ dairy:[["Full cream milk","🥛"],["Tasty cheese","🧀"],["Yoghurt",ART.yoghurt],["Soy milk (with calcium)",ART.soy],["Cottage cheese",ART.cottage],["Cheese slices",ART.slices],["Soy yoghurt (with calcium)",ART.soyyoghurt],["Skim milk",ART.skim],["Reduced-fat milk",ART.reduced],["Goat's milk",ART.goatmilk],["Mozzarella",ART.mozzarella],["Swiss cheese",ART.swiss],["Greek yoghurt",ART.greek],["Natural yoghurt",ART.natural],["Ricotta cheese",ART.ricotta],["Feta cheese",ART.feta],["Cheese stick",ART.stick],["Powdered milk",ART.powder],["Long-life milk",ART.uht],["Drinking yoghurt",ART.drinkyog],
   ["Parmesan cheese",ART.parmesan],["Edam cheese",ART.edam],["Gouda cheese",ART.gouda],["Haloumi",ART.haloumi],["Buttermilk",ART.buttermilk],["Evaporated milk",ART.evaporated],["Kefir",ART.kefir],["Lactose-free milk",ART.lactosefree],["Oat milk (with calcium)",ART.oatmilk],["Rice milk (with calcium)",ART.ricemilk]],
- some:[["Lollies","🍬"],["Chocolate","🍫"],["Cake","🍰"],["Donut","🍩"],["Hot chips","🍟"],["Soft drink","🥤"],["Biscuit","🍪"],["Ice cream","🍨"],["Pizza","🍕"],["Burger","🍔"],["Hot dog","🌭"],["Cupcake","🧁"],["Lollipop","🍭"],["Sweet pie","🥧"],["Buttered popcorn","🍿"],["Croissant","🥐"],["Pancakes with syrup","🥞"],["Potato crisps",ART.crisps],["Meat pie",ART.meatpie],["Sausage roll",ART.sausageroll],
+ some:[["Lollies","🍬"],["Chocolate","🍫"],["Cake","🍰"],["Donut","🍩"],["Hot chips","🍟"],["Soft drink","🥤"],["Biscuit","🍪"],["Ice cream","🍨"],["Pizza","🍕"],["Burger","🍔"],["Hot dog","🌭"],["Cupcake","🧁"],["Lollipop","🍭"],["Sweet pie","🥧"],["Buttered popcorn","🍿"],["Croissant","🥐"],["Pancakes with syrup","🥞"],["Potato chips",ART.crisps],["Meat pie",ART.meatpie],["Sausage roll",ART.sausageroll],
   ["Cordial",ART.cordial],["Energy drink",ART.energy],["Sports drink",ART.sports],["Danish pastry",ART.danish],["Jam",ART.jam],["Honey","🍯"],["Butter","🧈"],["Salami",ART.salami],["Bacon","🥓"],["Cream",ART.cream]]
 };
-// rank is the position in its group: easy uses the first 20, hard uses all 30
-const F=Object.entries(LISTS).flatMap(([k,list])=>list.map(([name,pic,...also],rank)=>({name,pic,rank,ok:[k,...also]}))).map((f,id)=>({...f,id}));
+const F=Object.entries(LISTS).flatMap(([k,list])=>list.map(([name,pic,...also])=>({name,pic,ok:[k,...also]}))).map((f,id)=>({...f,id}));
 
 // foods from each group in a round
-const MODES={easy:{label:"Easy",per:20},hard:{label:"Hard",per:30}};
+// the 10 common foods per group used in easy mode; hard mode uses all 30
+const EASY=new Set([
+ "Carrot","Broccoli","Corn","Potato","Lettuce","Cucumber","Tomato","Pumpkin","Capsicum","Peas",
+ "Apple","Banana","Strawberry","Orange","Grapes","Watermelon","Pear","Pineapple","Mango","Mandarin",
+ "Bread","Rice","Pasta","Porridge","Noodles","Breakfast cereal","Bread roll","Wholemeal wrap","Wholegrain crackers","Wheat biscuits",
+ "Chicken","Egg","Fish","Lean beef","Lean mince","Lamb chop","Tinned tuna","Prawns","Peanuts","Tofu",
+ "Full cream milk","Reduced-fat milk","Skim milk","Soy milk (with calcium)","Tasty cheese","Cheese slices","Cheese stick","Cottage cheese","Yoghurt","Greek yoghurt",
+ "Lollies","Chocolate","Cake","Donut","Hot chips","Potato chips","Soft drink","Biscuit","Ice cream","Meat pie"
+]);
+const MODES={easy:{label:"Easy",per:10},hard:{label:"Hard",per:30}};
 let mode="easy";
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const pickRound=()=>shuffle(F.filter(f=>f.rank<MODES[mode].per));
+const pickRound=()=>shuffle(F.filter(f=>mode==="hard"||EASY.has(f.name)));
 const $=s=>document.querySelector(s), tray=$("#tray"), plate=$("#plate"), search=$("#search");
 let order,done,tries,selected=null,slots={},size={},drag=null,justDragged=false;
 
